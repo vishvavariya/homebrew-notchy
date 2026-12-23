@@ -32,11 +32,33 @@ cask "notchy" do
   # removed app are inert, and reinstalling re-prompts.)
   # The sudoers rule is Caffeine's "Stay Awake With the Lid Closed": it lets
   # one account run `pmset -a disablesleep 0|1` without a password, nothing else.
-  zap delete: "/etc/sudoers.d/notchy-lid-awake-*",
+  #
+  # Claude Code and Codex report an error on every event when the hook script
+  # their settings name is missing, and without Notchy it ends quietly. So while
+  # one of them names it, agent-hook.sh stays. The rest of its folder moves into
+  # dev.notchy.app, which goes to the Trash below (`trash` can't skip one file).
+  zap script: {
+        executable:   "/bin/sh",
+        args:         ["-c", <<~'SH'],
+          support="$HOME/Library/Application Support"
+          [ -d "$support/Notchy" ] || exit 0
+          keep=
+          for file in "$HOME/.claude/settings.json" "$HOME/.codex/hooks.json"; do
+            [ -e "$file" ] || continue
+            /usr/bin/grep -qE 'Notchy\\?/agent-hook\.sh' "$file"
+            [ $? -eq 1 ] || keep=agent-hook.sh
+          done
+          /bin/mkdir -p "$support/dev.notchy.app/Notchy"
+          /usr/bin/find "$support/Notchy" -mindepth 1 -maxdepth 1 ! -name "$keep" \
+            -exec /bin/mv -f {} "$support/dev.notchy.app/Notchy/" \;
+          [ -n "$keep" ] || /bin/rmdir "$support/Notchy"
+        SH
+        must_succeed: false,
+      },
+      delete: "/etc/sudoers.d/notchy-lid-awake-*",
       trash:  [
         "/Users/Shared/Notchy",
         "~/Library/Application Support/dev.notchy.app",
-        "~/Library/Application Support/Notchy",
         "~/Library/Caches/dev.notchy.app",
         "~/Library/Caches/dev.notchy.app.sparkle",
         "~/Library/Caches/dev.notchy.usagecore",
