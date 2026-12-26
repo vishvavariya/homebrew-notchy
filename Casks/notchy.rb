@@ -1,6 +1,6 @@
 cask "notchy" do
-  version "2.0.34"
-  sha256 "fea8baf97240abfe8a8a244d11b0a651e2034d19de04327596b59e0aed833e67"
+  version "2.0.35"
+  sha256 "a20c71413bebf7199565383a8d098ab20df126ef99cf63497f5462d88137e017"
 
   url "https://github.com/vishvavariya/notchy-feedback/releases/download/v#{version}/Notchy-#{version}.zip"
   name "Notchy"
